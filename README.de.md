@@ -230,7 +230,7 @@ Alle Einstellungen findest du unter *Datei → Einstellungen → Einstellungen �
 | `symcon.general.homepage` | `https://symcon.de` | URL der Homepage (Vorbelegung im Projekt-Assistenten) |
 | `symcon.general.version` | `1.0` | Initiale Version einer Bibliothek |
 | `symcon.general.build` | `%Y%m%d%H%M` | Muster für die Buildnummer. Platzhalter: `%Y` Jahr, `%m` Monat, `%d` Tag, `%H` Stunde, `%M` Minute, `%S` Sekunde, `%t` Unix-Zeitstempel, `%V` Major-Version, `%v` Minor-Version |
-| `symcon.general.bundlePrefix` | *(leer)* | Präfix für den Bundle-Namen, z. B. `de.wilkware.ips.modul`. Angehängt wird der Projektordner in Kleinbuchstaben → `de.wilkware.ips.modul.visutoolkit`. In Vorlagen als `{{bundleName}}` verfügbar |
+| `symcon.general.bundlePrefix` | *(leer)* | Präfix für den Bundle-Namen, z. B. `de.wilkware.ips.modul`. Angehängt wird der Projektordner in Kleinbuchstaben → `de.wilkware.ips.modul.usermap`. In Vorlagen als `{{bundleName}}` verfügbar |
 
 #### 5.2. Projekt
 
@@ -284,8 +284,8 @@ Wichtige Platzhalter:
 
 | Platzhalter | Inhalt |
 | ----------- | ------ |
-| `{{workspaceName}}` | Name des Projektordners, z. B. `VisuToolkit` |
-| `{{bundleName}}` | Bundle-Name, z. B. `de.wilkware.ips.modul.visutoolkit` |
+| `{{workspaceName}}` | Name des Projektordners, z. B. `UserMap` |
+| `{{bundleName}}` | Bundle-Name, z. B. `de.wilkware.ips.modul.usermap` |
 | `{{libraryName}}`, `{{libraryAuthor}}`, `{{libraryVersion}}`, `{{libraryCompatibility}}`, … | Angaben aus dem Projekt-Assistenten |
 | `{{moduleName}}`, `{{moduleClass}}`, `{{modulePrefix}}`, `{{moduleId}}`, … | Angaben aus dem Modul-Assistenten (`moduleClass` = Name ohne Leerzeichen) |
 | `{{codingClass}}`, `{{moduleIsStrict}}` | Basisklasse (`IPSModule`/`IPSModuleStrict`) |

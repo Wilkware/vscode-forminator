@@ -222,7 +222,7 @@ export async function createModule(context: vscode.ExtensionContext, data: any) 
 
 /**
  * Bildet den Bundle-Namen aus dem eingestellten Präfix und dem Ordnernamen,
- * z. B. "de.wilkware.ips.modul" + "VisuToolkit" => "de.wilkware.ips.modul.visutoolkit"
+ * z. B. "de.wilkware.ips.modul" + "UserMap" => "de.wilkware.ips.modul.usermap"
  *
  * @param workspaceName: string Name des Projektordners
  *

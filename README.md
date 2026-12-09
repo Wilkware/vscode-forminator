@@ -230,7 +230,7 @@ All settings can be found under *File → Preferences → Settings → Extension
 | `symcon.general.homepage` | `https://symcon.de` | Homepage URL (pre-filled in the project wizard) |
 | `symcon.general.version` | `1.0` | Initial version of a library |
 | `symcon.general.build` | `%Y%m%d%H%M` | Pattern for the build number. Placeholders: `%Y` year, `%m` month, `%d` day, `%H` hour, `%M` minute, `%S` second, `%t` Unix timestamp, `%V` major version, `%v` minor version |
-| `symcon.general.bundlePrefix` | *(empty)* | Prefix for the bundle name, e.g. `de.wilkware.ips.modul`. The project folder name in lower case is appended → `de.wilkware.ips.modul.visutoolkit`. Available in templates as `{{bundleName}}` |
+| `symcon.general.bundlePrefix` | *(empty)* | Prefix for the bundle name, e.g. `de.wilkware.ips.modul`. The project folder name in lower case is appended → `de.wilkware.ips.modul.usermap`. Available in templates as `{{bundleName}}` |
 
 #### 5.2. Project
 
@@ -284,8 +284,8 @@ Important placeholders:
 
 | Placeholder | Content |
 | ----------- | ------- |
-| `{{workspaceName}}` | Name of the project folder, e.g. `VisuToolkit` |
-| `{{bundleName}}` | Bundle name, e.g. `de.wilkware.ips.modul.visutoolkit` |
+| `{{workspaceName}}` | Name of the project folder, e.g. `UserMap` |
+| `{{bundleName}}` | Bundle name, e.g. `de.wilkware.ips.modul.usermap` |
 | `{{libraryName}}`, `{{libraryAuthor}}`, `{{libraryVersion}}`, `{{libraryCompatibility}}`, … | Values from the project wizard |
 | `{{moduleName}}`, `{{moduleClass}}`, `{{modulePrefix}}`, `{{moduleId}}`, … | Values from the module wizard (`moduleClass` = name without spaces) |
 | `{{codingClass}}`, `{{moduleIsStrict}}` | Base class (`IPSModule`/`IPSModuleStrict`) |

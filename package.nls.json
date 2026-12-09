@@ -51,5 +51,5 @@
     "config.generalBuildTitle": "Build pattern",
     "config.generalBuildDesc": "Pattern for the build number. Placeholders: %Y=year, %m=month, %d=day, %H=hour, %M=minute, %S=second, %t=Unix timestamp, %V=major version, %v=minor version.",
     "config.generalBundlePrefixTitle": "Bundle prefix",
-    "config.generalBundlePrefixDesc": "Prefix for the bundle name, e.g. de.wilkware.ips.modul. The project folder name in lower case is appended (e.g. de.wilkware.ips.modul.visutoolkit). Available in the templates as {{bundleName}}."
+    "config.generalBundlePrefixDesc": "Prefix for the bundle name, e.g. de.wilkware.ips.modul. The project folder name in lower case is appended (e.g. de.wilkware.ips.modul.usermap). Available in the templates as {{bundleName}}."
 }
