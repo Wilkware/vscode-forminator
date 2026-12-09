@@ -64,7 +64,7 @@ export const ModulePage: WizardPageDefinition = {
                 ret.push("HTTP Client");
                 ret.push("HomeMatic CCU Socket");
                 ret.push("Multicast Socket");
-                ret.push("Remote Modul");
+//              ret.push("Remote Modul");
                 ret.push("Serial Port");
                 ret.push("Server Socket");
                 ret.push("SSE Client");

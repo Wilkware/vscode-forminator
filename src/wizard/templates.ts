@@ -4,7 +4,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as Handlebars from "handlebars";
 import { getCachedModules } from './module';
-import { generateGUID, getWorkspaceName } from '../util';
+import { generateGUID } from '../util';
 
 /**
  * Dateien/Ordner im Template-Ordner
@@ -72,6 +72,8 @@ export async function createLibrary(context: vscode.ExtensionContext, data: any)
 
     // --- 0. Check ob Git-Repo Ordner ---
     const gitHub = fs.existsSync(path.join(targetFolder, '.git'));
+    // Repo-Name (Ordnername) für Namespaces und Links in den Templates
+    data.workspaceName = path.basename(targetFolder);
 
     // --- 1. Library JSON  kopieren ---
     copyTemplates(templateDefinition[1], templateRoot, targetFolder, data, ".library");
@@ -158,7 +160,8 @@ export async function createModule(context: vscode.ExtensionContext, data: any) 
     console.log('Template folder: ', templateRoot);
 
     // --- 0. Modul Ordner und Daten vorbereiten ---
-    data.moduleClass = data.moduleName.replace(' ', ''); // Leerzeichen entfernen
+    data.moduleClass = data.moduleName.replace(/\s+/g, ''); // Alle Leerzeichen entfernen
+    data.workspaceName = path.basename(workspaceFolder);
     data.moduleTypeId = getModulTypeId(data.moduleType);
     data.moduleIsStrict = data.codingClass === 'IPSModuleStrict';
     data.moduleIsKernel = data.moduleTypeId === 0;
@@ -185,7 +188,7 @@ export async function createModule(context: vscode.ExtensionContext, data: any) 
     if (data.codingReadme === 'Bibliothek') {
         copyTemplates(templateDefinition[5], templateRoot, workspaceFolder, data, ".module");
     } else {
-        updateReadmeForModule(workspaceFolder, data.moduleClass);
+        updateReadmeForModule(workspaceFolder, data.moduleName, data.moduleClass, data.modulDescription);
         copyTemplates(templateDefinition[5], templateRoot, targetFolder, data, ".module");
     }
 
@@ -287,13 +290,21 @@ function hasFileWithExtension(dir: string, extension: string): boolean {
 /**
  * Add modul readme link to main library readme
  *
+ * Format: "- __Name__ ([Dokumentation](Ordner))" optional gefolgt von der eingerückten Kurzbeschreibung.
+ *
  * @param workspaceRoot: string
- * @param moduleName: string
+ * @param moduleName: string Anzeigename des Moduls
+ * @param moduleFolder: string Ordner (Klassenname) des Moduls
+ * @param moduleDescription: string Kurzbeschreibung (optional)
  */
-function updateReadmeForModule(workspaceRoot: string, moduleName: string) {
+function updateReadmeForModule(workspaceRoot: string, moduleName: string, moduleFolder: string, moduleDescription?: string) {
     const readmePath = path.join(workspaceRoot, "README.md");
     const placeholder = "- __MODUL_NAME__ ([Dokumentation](MODUL_NAME))";
-    const newEntry = `- ${moduleName} ([Dokumentation](${moduleName}))`;
+    const entryLines = [`- __${moduleName}__ ([Dokumentation](${moduleFolder}))${moduleDescription ? "  " : ""}`];
+    if (moduleDescription) {
+        entryLines.push(`    ${moduleDescription.trim().replace(/\s*\r?\n\s*/g, " ")}`);
+    }
+    const newEntry = entryLines.join("\n");
 
     if (!fs.existsSync(readmePath)) {
         // README neu anlegen
@@ -303,37 +314,41 @@ function updateReadmeForModule(workspaceRoot: string, moduleName: string) {
     }
 
     let content = fs.readFileSync(readmePath, "utf8");
+    const eol = content.includes("\r\n") ? "\r\n" : "\n";
     const lines = content.split(/\r?\n/);
 
     // 1) Wenn Platzhalter vorhanden → ersetzen
     if (content.includes(placeholder)) {
-        content = content.replace(placeholder, newEntry);
+        content = content.replace(placeholder, entryLines.join(eol));
         fs.writeFileSync(readmePath, content, "utf8");
         return;
     }
 
     // 2) Prüfen ob Eintrag schon existiert
-    if (lines.some(l => l.includes(`[Dokumentation](${moduleName})`))) {
+    if (lines.some(l => l.includes(`[Dokumentation](${moduleFolder})`))) {
         return; // nichts tun, schon vorhanden
     }
 
-    // 3) letzte Zeile mit "[Dokumentation]" suchen
+    // 3) letzte Zeile mit "[Dokumentation]" suchen (inkl. eingerückter Beschreibungszeilen)
     let lastDocIndex = -1;
     for (let i = 0; i < lines.length; i++) {
         if (lines[i].includes("[Dokumentation]")) {
             lastDocIndex = i;
+            while (lastDocIndex + 1 < lines.length && /^\s{2,}\S/.test(lines[lastDocIndex + 1])) {
+                lastDocIndex++;
+            }
         }
     }
 
     if (lastDocIndex >= 0) {
-        // direkt danach einfügen
-        lines.splice(lastDocIndex + 1, 0, newEntry);
+        // direkt danach einfügen, durch Leerzeile getrennt
+        lines.splice(lastDocIndex + 1, 0, "", ...entryLines);
     } else {
         // keine Dokumentationseinträge gefunden → neue Section anlegen
-        lines.push("", "## Module", "", newEntry);
+        lines.push("", "## Module", "", ...entryLines);
     }
 
-    fs.writeFileSync(readmePath, lines.join("\n"), "utf8");
+    fs.writeFileSync(readmePath, lines.join(eol), "utf8");
 }
 
 /**
@@ -348,7 +363,7 @@ function buildModulDataFlow(data: any) {
     data.dataflowIsHID          = data.moduleDataflow === "HID";                    // {E6D7692A-7F4C-441D-827B-64062CFE1C02}
     data.dataflowIsHTTPClient   = data.moduleDataflow === "HTTP Client";            // {4CB91589-CE01-4700-906F-26320EFCF6C4}
     data.dataflowIsCCUSocket    = data.moduleDataflow === "HomeMatic CCU Socket";   // {A151ECE9-D733-4FB9-AA15-7F7DD10C58AF}
-    data.dataflowIsMulticast    = data.moduleDataflow === "Multicast Socket"        // {BAB408E0-0A0F-48C3-B14E-9FB2FA81F66A}
+    data.dataflowIsMulticast    = data.moduleDataflow === "Multicast Socket";       // {BAB408E0-0A0F-48C3-B14E-9FB2FA81F66A}
 //  data.dataflowIsRemoteModul  = data.moduleDataflow === "Remote Modul";           // {C897D874-770B-5531-51B2-6616BEC52A8B}
     data.dataflowIsSerialPort   = data.moduleDataflow === "Serial Port";            // {6DC3D946-0D31-450F-A8C6-C42DB8D7D4F1}
     data.dataflowIsServerSocket = data.moduleDataflow === "Server Socket";          // {8062CF2B-600E-41D6-AD4B-1BA66C32D6ED}
@@ -366,13 +381,13 @@ function buildModulDataFlow(data: any) {
     else if(data.dataflowIsCCUSocket)
         data.moduleDataflowID = "{A151ECE9-D733-4FB9-AA15-7F7DD10C58AF}";
     else if(data.dataflowIsMulticast)
-        data.moduleDataflow   = "{BAB408E0-0A0F-48C3-B14E-9FB2FA81F66A}";
+        data.moduleDataflowID = "{BAB408E0-0A0F-48C3-B14E-9FB2FA81F66A}";
     else if(data.dataflowIsSerialPort)
         data.moduleDataflowID = "{6DC3D946-0D31-450F-A8C6-C42DB8D7D4F1}";
     else if(data.dataflowIsServerSocket)
         data.moduleDataflowID = "{8062CF2B-600E-41D6-AD4B-1BA66C32D6ED}";
     else if(data.dataflowIsSSEClient)
-        data.moduleDataflow   = "{2FADB4B7-FDAB-3C64-3E2C-068A4809849A}";
+        data.moduleDataflowID = "{2FADB4B7-FDAB-3C64-3E2C-068A4809849A}";
     else if(data.dataflowIsUDPSocket)
         data.moduleDataflowID = "{82347F20-F541-41E1-AC5B-A636FD3AE2D8}";
     else if(data.dataflowIsVirtualIO)

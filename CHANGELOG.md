@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.3.1] - Patch (2026-12-09)
+
+- **NEW**: Repository name is passed to the templates (`workspaceName`)
+- **NEW**: Module entry in the library README with bold name and short description
+- **FIX**: All spaces are removed from the module class name
+- **FIX**: Data flow GUID for Multicast Socket and SSE Client was not set
+- **FIX**: Unimplemented data flow option "Remote Modul" removed from the module wizard
+
 ## [3.3.0] - Feature (2026-06-29)
 
 - **NEW**: New command for retroactive activation/implementation of tile visualisation

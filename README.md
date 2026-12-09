@@ -1,7 +1,7 @@
 # 🧩 Symcon Modul Helfer (Symcon Module Helper)
 
 [![Publisher](https://img.shields.io/badge/Publisher-Wilkware-orange?style=flat-square)](https://marketplace.visualstudio.com/publishers/wilkware-vscode)
-[![Version](https://img.shields.io/badge/Version-3.3.0-yellow.svg?style=flat-square)](https://github.com/Wilkware/vscode-forminator)
+[![Version](https://img.shields.io/badge/Version-3.3.1-yellow.svg?style=flat-square)](https://github.com/Wilkware/vscode-forminator)
 [![Installs](https://img.shields.io/visual-studio-marketplace/i/wilkware-vscode.forminator?color=green&label=Installs&style=flat-square)](https://marketplace.visualstudio.com/items?itemName=wilkware-vscode.forminator)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg?style=flat-square)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![German](https://img.shields.io/badge/Deutsch-DE-blueviolet.svg?style=flat-square)](#deutsch-de)
@@ -19,7 +19,7 @@ Er beschleunigt das **Erstellen, Testen und Pflegen** von *form.json*-Konfigurat
 #### Wizards & Generatoren
 - **Library Generator Wizard** → Erstellt neue Symcon-Bibliotheksprojekte  
 - **Module Generator Wizard** → Fügt neue Module zu bestehenden Bibliotheken hinzu  
-- **Benutzerdefinierte Templates**: eigener Vorlagen-Ordner konfigurierbar  
+- **Benutzerdefinierte Templates**: eigener Vorlagen-Ordner konfigurierbar; der Repo-Name (Ordnername) steht als `{{workspaceName}}` zur Verfügung  
 - **Readme-Patching** → erweitert Dokumentationslisten beim Hinzufügen neuer Module  
 - Intelligentes Feld-Mapping, Modul-Validierung und automatische GUID-Vergabe
 - **Kachelvisualisierung** → erweitert Nachträglich um Funktionen für Tile Visu (module.html Template)
@@ -230,7 +230,7 @@ It speeds up the **creation, testing and maintenance** of *form.json* configurat
 #### Wizards & generators
 - **Library Generator Wizard** → Creates new Symcon library projects  
 - **Module Generator Wizard** → Adds new modules to existing libraries
-- **Custom templates**: configurable template folder
+- **Custom templates**: configurable template folder; the repository name (folder name) is available as `{{workspaceName}}`
 - **Readme patching** → Extends documentation lists when adding new modules
 - Intelligent field mapping, module validation, and automatic GUID assignment  
 - **Tile visualization** → subsequently extended with functions for tile visualization (module.html template)
@@ -460,7 +460,7 @@ If you enjoy using it and would like to support ongoing development, a small don
 
 ## ©️ Lizenz
 
-© Wilkware, 2025. Licensed under CC BY-NC-SA 4.0.  
+© Wilkware, 2026. Licensed under CC BY-NC-SA 4.0.  
 You may share and adapt this work non-commercially with attribution and under the same license. 
 
 [![Licence](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-EF9421.svg?style=for-the-badge&logo=creativecommons)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
