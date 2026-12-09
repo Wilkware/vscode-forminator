@@ -14,14 +14,14 @@ export const ProjectPage: WizardPageDefinition = {
         {
             id: "projectWorkspace",
             label: "Workspace-Ordner:",
-            initialValue: config.get<string>('general.workspace', ''),
+            initialValue: config.get<string>('project.workspace', ''),
             type: "file-picker",
             placeholder: "Workspace-Ordner auswählen",
             dialogOptions: {
                 canSelectMany: false,
                 canSelectFiles: false,
                 canSelectFolders: true,
-                defaultUri: vscode.Uri.file(config.get<string>('general.workspace', ''))
+                defaultUri: vscode.Uri.file(config.get<string>('project.workspace', ''))
             }
         },
         {

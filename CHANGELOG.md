@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.3.3] - Patch (2026-12-09)
+
+- **NEW**: README section "Settings" with all options, custom templates and placeholders
+- **NEW**: README split into English (`README.md`) and German (`README.de.md`), added requirements and release notes
+- **FIX**: Project wizard did not pre-fill the workspace folder (wrong setting key)
+
 ## [3.3.2] - Patch (2026-12-09)
 
 - **NEW**: Added compatibility for Symcon versions 9.0, 9.1 and 10.0
