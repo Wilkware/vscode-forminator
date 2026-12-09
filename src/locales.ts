@@ -29,7 +29,7 @@ export function registerAddTranslation(context: vscode.ExtensionContext) {
                 placeHolder: vscode.l10n.t('e.g. My label')
             });
 
-            if (!translation) return;
+            if (!translation) {return;}
 
             const workspaceFolders = vscode.workspace.workspaceFolders;
             if (!workspaceFolders) {
@@ -56,7 +56,7 @@ export function registerAddTranslation(context: vscode.ExtensionContext) {
 
             try {
                 await fs.promises.writeFile(localePath, JSON.stringify(locale, null, 4), 'utf-8');
-                vscode.window.showInformationMessage(vscode.l10n.t('Translation for \"{0}\" has been added.', selectedText));
+                vscode.window.showInformationMessage(vscode.l10n.t('Translation for "{0}" has been added.', selectedText));
             } catch (e: any) {
                 vscode.window.showErrorMessage(vscode.l10n.t('Error writing locale.json: {0}', e.message));
             }

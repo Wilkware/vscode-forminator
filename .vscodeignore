@@ -10,6 +10,7 @@ media/
 *.map
 DEVELOPMENT.md
 tsconfig.json
+eslint.config.mjs
 package-lock.json
 vscode-forminator.code-workspace
 .vscodeignore

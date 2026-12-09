@@ -95,8 +95,8 @@ async function insertIntoCreate(phpEditor: vscode.TextEditor, phpCalls: string[]
     let offset = startOffset;
     while (offset < text.length && open > 0) {
         const ch = text[offset++];
-        if (ch === '{') open++;
-        else if (ch === '}') open--;
+        if (ch === '{') {open++;}
+        else if (ch === '}') {open--;}
     }
     if (open !== 0) {
         vscode.window.showErrorMessage('Could not match braces of Create() function.');
@@ -114,7 +114,7 @@ async function insertIntoCreate(phpEditor: vscode.TextEditor, phpCalls: string[]
         const t = line.trim();
         if (t.length > 0) {
             const mIndent = line.match(/^\s*/);
-            if (mIndent) indent = mIndent[0];
+            if (mIndent) {indent = mIndent[0];}
             break;
         }
     }
@@ -135,7 +135,7 @@ async function insertIntoCreate(phpEditor: vscode.TextEditor, phpCalls: string[]
             // fallback: if exact line exists
             already = createBody.includes(call);
         }
-        if (!already) callsToInsert.push(call);
+        if (!already) {callsToInsert.push(call);}
     }
 
     if (callsToInsert.length === 0) {
@@ -170,7 +170,7 @@ function generateRegisterPropertyCalls(formJson: any): string[] {
     }
 
     function addCall(ident: string, value: string, fn?: string) {
-        if (!ident) return;
+        if (!ident) {return;}
         const useIdent = String(ident);
         const useValue = String(value);
 
@@ -179,11 +179,11 @@ function generateRegisterPropertyCalls(formJson: any): string[] {
         const quotes = method === 'RegisterPropertyString';
         const code = `$this->${method}('${escapePHP(useIdent)}', ${quotes ? `'${escapePHP(useValue)}'` : useValue});`;
         // ensure unique by ident
-        if (!calls.find(c => c.ident === useIdent)) calls.push({ ident: useIdent, code });
+        if (!calls.find(c => c.ident === useIdent)) {calls.push({ ident: useIdent, code });}
     }
 
     function mapElementToCall(el: any) {
-        if (!el || typeof el !== 'object') return;
+        if (!el || typeof el !== 'object') {return;}
 
         // we require a name (ident) to register
         const ident = el.name;
@@ -221,7 +221,7 @@ function generateRegisterPropertyCalls(formJson: any): string[] {
                 value = '';
                 break;
 
-            case 'Select':
+            case 'Select': {
                 // extract Values (options[].value, values[], items[])
                 const vals = getSelectValues(el);
                 const type = detectSelectValueType(vals); // 'int' | 'float' | 'string'
@@ -236,6 +236,7 @@ function generateRegisterPropertyCalls(formJson: any): string[] {
                     value = '';
                 }
                 break;
+            }
 
             case 'SelectCategory':
             case 'SelectEvent':
@@ -289,9 +290,9 @@ function generateRegisterPropertyCalls(formJson: any): string[] {
 
             default:
                 // fallback heuristics: if element references a variable or profileType -> choose int/float
-                if (el.profileType === 1) method = 'RegisterPropertyFloat';
-                else if (el.profileType === 2) method = 'RegisterPropertyBoolean';
-                else method = 'RegisterPropertyString';
+                if (el.profileType === 1) {method = 'RegisterPropertyFloat';}
+                else if (el.profileType === 2) {method = 'RegisterPropertyBoolean';}
+                else {method = 'RegisterPropertyString';}
                 value = '';
                 break;
         }
@@ -303,7 +304,7 @@ function generateRegisterPropertyCalls(formJson: any): string[] {
 
     // walk recursively: elements arrays, items arrays, rows/columns etc.
     function walk(node: any) {
-        if (!node) return;
+        if (!node) {return;}
         if (Array.isArray(node)) {
             for (const e of node) {
                 walk(e);
@@ -333,9 +334,9 @@ function generateRegisterPropertyCalls(formJson: any): string[] {
     }
 
     // entry points: many symcon forms put items directly under formJson.elements or formJson.items
-    if (Array.isArray(formJson.elements)) walk(formJson.elements);
-    else if (Array.isArray(formJson.items)) walk(formJson.items);
-    else walk(formJson);
+    if (Array.isArray(formJson.elements)) {walk(formJson.elements);}
+    else if (Array.isArray(formJson.items)) {walk(formJson.items);}
+    else {walk(formJson);}
 
     // return the code strings
     return calls.map(c => c.code);
@@ -356,7 +357,7 @@ interface SelectOption {
  * @param mixed el:
  */
 function getSelectValues(el: any): (string | number)[] {
-  if (!el) return [];
+  if (!el) {return [];}
 
   if (Array.isArray(el.options)) {
     return el.options
@@ -377,12 +378,12 @@ function getSelectValues(el: any): (string | number)[] {
  * @param values: (string
  */
 function detectSelectValueType(values: (string | number)[]): 'int' | 'float' | 'string' {
-  if (values.length === 0) return 'string';
+  if (values.length === 0) {return 'string';}
 
   let allInt = true;
   for (const v of values) {
     const vs = typeof v === 'string' ? v.trim() : v;
-    if (vs === '') return 'string';
+    if (vs === '') {return 'string';}
 
     const n = Number(vs);
     if (!Number.isFinite(n)) {

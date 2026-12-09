@@ -22,7 +22,7 @@ export function renderSettingsForm(key: string): string {
     }
 
     const item = items[key];
-    if (!item) return `<p>Unknown item: ${key}</p>`;
+    if (!item) {return `<p>Unknown item: ${key}</p>`;}
     return item.parameters.map(parameter => renderParameter(parameter)).join('');
 }
 
@@ -173,26 +173,26 @@ export function renderFormData(data: any): any {
                 case 'items':
                     data.popup = {
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }]
-                    }
+                    };
                     break;
                 case 'close':
                     data.popup = {
                         closeCaption: 'I understand',
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }],
-                    }
+                    };
                     break;
                 case 'buttons':
                     data.popup = {
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }],
                         buttons: [{ caption: "Start", onClick: 'TM_Start();' }]
-                    }
+                    };
                     break;
                 default:
                     data.popup = {
                         closeCaption: 'I understand',
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }],
                         buttons: [{ caption: "Start", onClick: 'TM_Start();' }]
-                    }
+                    };
             }
             break;
         case 'PopupButton':
@@ -200,19 +200,19 @@ export function renderFormData(data: any): any {
                 case 'items':
                     data.popup = {
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }]
-                    }
+                    };
                     break;
                 case 'caption':
                     data.popup = {
                         caption: 'My Element Popup',
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }],
-                    }
+                    };
                     break;
                 case 'buttons':
                     data.popup = {
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }],
                         buttons: [{ caption: "Start", onClick: 'TM_Start();' }]
-                    }
+                    };
                     break;
                 default:
                     data.popup = {
@@ -220,7 +220,7 @@ export function renderFormData(data: any): any {
                         closeCaption: 'I understand',
                         items: [{ type: 'SelectVariable', name: 'VariableActionTest', caption: 'Some Action Variable' }],
                         buttons: [{ caption: "Start", onClick: 'TM_Start();' }]
-                    }
+                    };
             }
             break;
         case 'Select':
@@ -305,15 +305,15 @@ export function renderFormData(data: any): any {
 
     // Generel typ translation
     for (const key in data) {
-        if (!data.hasOwnProperty(key)) continue;
+        if (!Object.prototype.hasOwnProperty.call(data, key)) {continue;}
         let value = data[key];
 
         // 'true' / 'false' as bool
-        if (value === 'true') value = true;
-        else if (value === 'false') value = false;
+        if (value === 'true') {value = true;}
+        else if (value === 'false') {value = false;}
 
         // overwrite default width
-        if (overwriteDefaultWidth != '' && key == 'width' && key in defaults && value === defaults[key]) {
+        if (overwriteDefaultWidth !== '' && key === 'width' && key in defaults && value === defaults[key]) {
             value = overwriteDefaultWidth;
         }
 

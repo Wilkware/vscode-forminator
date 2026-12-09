@@ -36,12 +36,12 @@ const DEFAULT_VALUES = {
     grid:   12,
     width:  6,
     height: 6
-}
+};
 
 const STATE_KEYS = {
     previewSettings: 'previewSettings',
     previewPayload: (module: string) => `previewPayload:${module}`
-}
+};
 
 
 /**
@@ -479,7 +479,7 @@ class PreviewPanel {
     }
 
     private async updateFrame(options: UpdateFrameOptions) {
-        if (this.disposed) return;
+        if (this.disposed) {return;}
 
         const webview = this.panel.webview;
 
@@ -508,7 +508,7 @@ class PreviewPanel {
 
             const localeText = await fs.readFile(localePath, 'utf8');
             localeJson = JSON.parse(localeText);
-        } catch (err) {
+        } catch {
             // fallback: keine locale.json vorhanden
         }
 
@@ -582,7 +582,7 @@ class PreviewPanel {
     private async loadPreview(): Promise<PreviewSettings> {
         const defaults: PreviewSettings = { theme: DEFAULT_VALUES.theme, title: DEFAULT_VALUES.title, grid: DEFAULT_VALUES.grid, width: DEFAULT_VALUES.width, height: DEFAULT_VALUES.height };
         const stored = this.ctx.workspaceState.get<PreviewSettings>(STATE_KEYS.previewSettings);
-        return { theme: DEFAULT_VALUES.theme, title: DEFAULT_VALUES.title, grid: DEFAULT_VALUES.grid, width: DEFAULT_VALUES.width, height: DEFAULT_VALUES.height, ...stored }; // fallback to defaults
+        return { ...defaults, ...stored }; // fallback to defaults
     }
 
     private async savePreview(settings: Partial<PreviewSettings>) {
@@ -598,8 +598,8 @@ class PreviewPanel {
         if (settings.grid !== undefined && !isNaN(settings.grid) && settings.grid >= 1 && settings.grid <= 24) {
             updated.grid = settings.grid;
         }
-        if (settings.width !== undefined) updated.width = settings.width;
-        if (settings.height !== undefined) updated.height = settings.height;
+        if (settings.width !== undefined) {updated.width = settings.width;}
+        if (settings.height !== undefined) {updated.height = settings.height;}
 
         await this.ctx.workspaceState.update(STATE_KEYS.previewSettings, updated);
         console.log('Preview settings saved:', updated);

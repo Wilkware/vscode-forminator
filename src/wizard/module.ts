@@ -4,9 +4,6 @@ import { generateGUID } from '../util';
 import * as fs from 'fs';
 import * as path from 'path';
 
-// configuration
-const config = vscode.workspace.getConfiguration('symcon');
-
 export const ModulePage: WizardPageDefinition = {
     id: 'module',
     title: "Modul",
@@ -55,7 +52,7 @@ export const ModulePage: WizardPageDefinition = {
             label: "Datenfluss",
             type: "select",
             initialValue: "-keine-",
-            optionProvider: (parameters: any) => {
+            optionProvider: () => {
                 const ret: string[] = [];
                 // statische Optionen
                 ret.push("-keine-");

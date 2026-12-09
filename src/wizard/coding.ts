@@ -1,8 +1,10 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
+import * as path from 'path';
 import { SEVERITY, ValidatorResponseItem, WizardPageDefinition } from '@redhat-developer/vscode-wizard';
 
-// configuration
-const config = vscode.workspace.getConfiguration('symcon');
+// Ab dieser Symcon-Version wird nur noch IPSModuleStrict angeboten
+const STRICT_ONLY_VERSION = 9.0;
 
 // Page definitions
 export const CodingPage: WizardPageDefinition = {
@@ -102,6 +104,74 @@ export const CodingPage: WizardPageDefinition = {
     validator: (parameters: any) => {
         const items: ValidatorResponseItem[] = [];
 
+        // === Basisklasse ===
+        if (parameters.codingClass === 'IPSModule' && isStrictOnly(getLibraryCompatibility())) {
+            items.push({
+                severity: SEVERITY.ERROR,
+                template: {
+                    id: "codingClass",
+                    content: `Ab Symcon ${STRICT_ONLY_VERSION.toFixed(1)} ist nur noch <i>IPSModuleStrict</i> erlaubt`
+                }
+            });
+        }
+
         return { items };
     }
 };
+
+/**
+ * Liest die Kompatibilitätsversion aus der library.json des Workspaces
+ *
+ * @return string|undefined Version (z.B. "9.0") oder undefined
+ */
+export function getLibraryCompatibility(): string | undefined {
+    const folders = vscode.workspace.workspaceFolders;
+    if (!folders) {
+        return undefined;
+    }
+    for (const folder of folders) {
+        const candidate = path.join(folder.uri.fsPath, 'library.json');
+        if (!fs.existsSync(candidate)) {
+            continue;
+        }
+        try {
+            const json = JSON.parse(fs.readFileSync(candidate, 'utf8'));
+            return json?.compatibility?.version;
+        } catch {
+            return undefined;
+        }
+    }
+    return undefined;
+}
+
+/**
+ * Prüft, ob für die Symcon-Version nur noch IPSModuleStrict erlaubt ist
+ *
+ * @param version: string|undefined Symcon-Version
+ *
+ * @return boolean TRUE ab Version 9.0
+ */
+export function isStrictOnly(version: string | undefined): boolean {
+    const num = parseFloat(version ?? '');
+    return !isNaN(num) && num >= STRICT_ONLY_VERSION;
+}
+
+/**
+ * Passt die Auswahl der Basisklasse an die Kompatibilität der Bibliothek an
+ * (ab Symcon 9.0 nur noch IPSModuleStrict)
+ *
+ * @return void
+ */
+export function updateCodingClassOptions(): void {
+    const field: any = CodingPage.fields.find((f: any) => f.id === 'codingClass');
+    if (!field) {
+        return;
+    }
+    if (isStrictOnly(getLibraryCompatibility())) {
+        field.properties = { options: ['IPSModuleStrict'] };
+        field.initialValue = 'IPSModuleStrict';
+    } else {
+        field.properties = { options: ['IPSModule', 'IPSModuleStrict'] };
+        field.initialValue = 'IPSModule';
+    }
+}

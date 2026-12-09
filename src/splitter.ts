@@ -35,7 +35,7 @@ export function registerAssignSplitter(context: vscode.ExtensionContext): void {
                 const choice = await vscode.window.showQuickPick(items, {
                     placeHolder: vscode.l10n.t("Which splitter instance type would you like to store?")
                 });
-                if (!choice) return;
+                if (!choice) {return;}
 
                 const splitter = choice.splitter;
 

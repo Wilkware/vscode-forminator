@@ -2,7 +2,7 @@
     "name": "forminator",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "3.3.1",
+    "version": "3.3.2",
     "publisher": "wilkware-vscode",
     "author": {
         "name": "Heiko Wilknitz",
@@ -238,6 +238,14 @@
                         "type": "string",
                         "default": "%Y%m%d%H%M",
                         "description": "%config.generalBuildDesc%"
+                    },
+                    "symcon.general.bundlePrefix": {
+                        "order": 5,
+                        "title": "%config.generalBundlePrefixTitle%",
+                        "type": "string",
+                        "default": "",
+                        "pattern": "^([a-z0-9]+(\\.[a-z0-9]+)*)?$",
+                        "description": "%config.generalBundlePrefixDesc%"
                     }
                 }
             },
@@ -374,16 +382,20 @@
         "vscode:prepublish": "tsc -p ./",
         "compile": "tsc -p ./",
         "watch": "tsc -watch -p ./",
+        "lint": "eslint src",
         "build:elements-css": "node scripts/build-elements-lite-css.js",
         "build:codicons-css": "node scripts/build-codicons-css.js",
         "postinstall": "node scripts/build-elements-lite-css.js && node scripts/build-codicons-css.js"
     },
     "devDependencies": {
+        "@eslint/js": "^9.39.5",
         "@types/node": "^24.13.2",
         "@types/vscode": "^1.103.0",
         "@vscode/l10n-dev": "^0.0.35",
         "@vscode/test-electron": "^2.2.3",
-        "typescript": "^5.9.2"
+        "eslint": "^9.39.5",
+        "typescript": "^5.9.2",
+        "typescript-eslint": "^8.75.0"
     },
     "dependencies": {
         "@redhat-developer/vscode-wizard": "^0.3.1",

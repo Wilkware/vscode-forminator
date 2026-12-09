@@ -23,7 +23,7 @@ export function loadThemes(): Record<string, ThemeColors> {
 
     themesString.split('\n').forEach((line, index) => {
     line = line.trim();
-    if (!line || line.startsWith('#')) return; // Kommentare oder leere Zeilen überspringen
+    if (!line || line.startsWith('#')) {return;} // Kommentare oder leere Zeilen überspringen
 
     const [name, colors] = line.split(':').map(s => s.trim());
     if (!name || !colors) {

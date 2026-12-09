@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.3.2] - Patch (2026-12-09)
+
+- **NEW**: Added compatibility for Symcon versions 9.0, 9.1 and 10.0
+- **NEW**: From Symcon 9.0 onwards only `IPSModuleStrict` can be selected as base class
+- **NEW**: Project wizard creates a workspace file named after the project folder (`<Folder>.code-workspace`) and opens it
+- **NEW**: New setting for a bundle prefix; templates get `{{bundleName}}` (prefix + folder name in lower case)
+- **FIX**: Non-existent Symcon version 8.2 replaced by 9.0 (selection and kernel checks)
+- **FIX**: PHP version for static analysis corrected (Symcon 8.1: PHP 8.3, from 9.0: PHP 8.5)
+- **FIX**: Deprecated name IP-Symcon replaced by Symcon in all templates
+- **FIX**: Missing additional resources no longer abort the project wizard (warning instead, new project is opened)
+- **FIX**: Errors during project/module creation are now displayed instead of being silently swallowed
+
 ## [3.3.1] - Patch (2026-12-09)
 
 - **NEW**: Repository name is passed to the templates (`workspaceName`)

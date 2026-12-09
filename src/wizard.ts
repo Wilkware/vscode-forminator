@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { WebviewWizard, WizardDefinition, IWizardPage, PerformFinishResponse, StandardWizardPageRenderer, BUTTONS, IWizardWorkflowManager } from '@redhat-developer/vscode-wizard';
+import { WebviewWizard, WizardDefinition, IWizardPage, PerformFinishResponse, StandardWizardPageRenderer, BUTTONS } from '@redhat-developer/vscode-wizard';
 import { ProjectPage } from './wizard/project';
 import { LibraryPage } from './wizard/library';
-import { CodingPage } from './wizard/coding';
+import { CodingPage, updateCodingClassOptions } from './wizard/coding';
 import { ModulePage, loadModulesFromWorkspace } from './wizard/module';
 import { createLibrary, createModule} from './wizard/templates';
 
@@ -79,11 +79,9 @@ function startLibraryWizard(context: vscode.ExtensionContext): WebviewWizard {
             performFinish(wizard: WebviewWizard, data: any): Promise<PerformFinishResponse | null> {
                 console.log("✅ performFinish called with data:", data);
                 vscode.window.showInformationMessage(`Library ${data.libraryName} wird erstellt!`);
-                try {
-                    createLibrary(context, data);
-                } catch (e: any) {
+                createLibrary(context, data).catch((e: any) => {
                     vscode.window.showErrorMessage("Fehler beim Erstellen: " + e.message);
-                }
+                });
                 return Promise.resolve(null);
             }
         },
@@ -95,7 +93,7 @@ function startLibraryWizard(context: vscode.ExtensionContext): WebviewWizard {
     };
 
     // Wizard erzeugen
-    let data = new Map<string, string>();
+    const data = new Map<string, string>();
     const wizard = new WebviewWizard("moduleWizard", "moduleWizard", context, def, data);
 
     return wizard;
@@ -176,11 +174,9 @@ function startModuleWizard(context: vscode.ExtensionContext): WebviewWizard {
             performFinish(wizard: WebviewWizard, data: any): Promise<PerformFinishResponse | null> {
                 console.log("✅ performFinish called with data:", data);
                 vscode.window.showInformationMessage(`Modul ${data.moduleName} wird hinzugefügt!`);
-                try {
-                    createModule(context, data);
-                } catch (e: any) {
+                createModule(context, data).catch((e: any) => {
                     vscode.window.showErrorMessage("Fehler beim Erstellen: " + e.message);
-                }
+                });
                 return Promise.resolve(null);
             }
         },
@@ -194,8 +190,11 @@ function startModuleWizard(context: vscode.ExtensionContext): WebviewWizard {
     // Alle bisheriegen Module einsammeln 
     loadModulesFromWorkspace();
 
+    // Basisklasse abhängig von der Bibliotheks-Kompatibilität
+    updateCodingClassOptions();
+
     // Wizard erzeugen
-    let data = new Map<string, string>();
+    const data = new Map<string, string>();
     const wizard = new WebviewWizard("moduleWizard", "moduleWizard", context, def, data);
 
     return wizard;

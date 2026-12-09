@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
 import { SEVERITY, ValidatorResponseItem, WizardPageDefinition } from '@redhat-developer/vscode-wizard';
 
 // configuration
@@ -73,7 +74,6 @@ export const ProjectPage: WizardPageDefinition = {
 
         // === workspace ===
         // Hint: Nur Verzeichnisse
-        const fs = require("fs");
         const workspace = parameters.projectWorkspace?.trim();
 
         if (!workspace || workspace.length === 0) {

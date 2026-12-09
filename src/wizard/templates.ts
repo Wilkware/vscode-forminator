@@ -4,6 +4,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as Handlebars from "handlebars";
 import { getCachedModules } from './module';
+import { getLibraryCompatibility, isStrictOnly } from './coding';
 import { generateGUID } from '../util';
 
 /**
@@ -74,6 +75,7 @@ export async function createLibrary(context: vscode.ExtensionContext, data: any)
     const gitHub = fs.existsSync(path.join(targetFolder, '.git'));
     // Repo-Name (Ordnername) für Namespaces und Links in den Templates
     data.workspaceName = path.basename(targetFolder);
+    data.bundleName = buildBundleName(data.workspaceName);
 
     // --- 1. Library JSON  kopieren ---
     copyTemplates(templateDefinition[1], templateRoot, targetFolder, data, ".library");
@@ -122,18 +124,29 @@ export async function createLibrary(context: vscode.ExtensionContext, data: any)
     if (userTemplatePath && fs.existsSync(userTemplatePath)) {
         const addResources = config.get<string>("project.additionalResources");
         if (addResources && addResources.trim() !== "") {
-            const resources = addResources.split(",").map((a: string) => a.trim());
+            const resources = addResources.split(",").map((a: string) => a.trim()).filter((a: string) => a !== "");
+            const missing: string[] = [];
             for (const file of resources) {
                 const src = path.join(templateRoot, file);
+                if (!fs.existsSync(src)) {
+                    missing.push(file);
+                    continue;
+                }
                 const dst = path.join(targetFolder, file.replace(/\.hbs$/, ""));
                 copyRecursive(src, dst, data);
             }
+            if (missing.length > 0) {
+                vscode.window.showWarningMessage(`Folgende zusätzliche Ressourcen fehlen im Vorlagen-Ordner und wurden übersprungen: ${missing.join(", ")}`);
+            }
         }
     }
+    // --- 7. Workspace-Datei anlegen (<Ordnername>.code-workspace) ---
+    const workspaceFile = createWorkspaceFile(context, templateRoot, targetFolder, data);
+
     vscode.window.showInformationMessage("Projekt erfolgreich erstellt!");
 
     // Workspace öffnen
-    await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(targetFolder), false);
+    await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(workspaceFile ?? targetFolder), false);
 }
 
 /**
@@ -162,7 +175,11 @@ export async function createModule(context: vscode.ExtensionContext, data: any) 
     // --- 0. Modul Ordner und Daten vorbereiten ---
     data.moduleClass = data.moduleName.replace(/\s+/g, ''); // Alle Leerzeichen entfernen
     data.workspaceName = path.basename(workspaceFolder);
+    data.bundleName = buildBundleName(data.workspaceName);
     data.moduleTypeId = getModulTypeId(data.moduleType);
+    if (isStrictOnly(getLibraryCompatibility())) {
+        data.codingClass = 'IPSModuleStrict';
+    }
     data.moduleIsStrict = data.codingClass === 'IPSModuleStrict';
     data.moduleIsKernel = data.moduleTypeId === 0;
     data.moduleIsIO = data.moduleTypeId === 1;
@@ -170,7 +187,7 @@ export async function createModule(context: vscode.ExtensionContext, data: any) 
     data.moduleIsDevice = data.moduleTypeId === 3;
     data.moduleIsConfigurator = data.moduleTypeId === 4;
     data.moduleIsDiscovery = data.moduleTypeId === 5;
-    if (data.moduleTypeId == 1 || data.moduleTypeId == 2) {
+    if (data.moduleTypeId === 1 || data.moduleTypeId === 2) {
         data.moduleChilds = [generateGUID()];
         data.moduleImplements = [generateGUID()];
     }
@@ -203,6 +220,55 @@ export async function createModule(context: vscode.ExtensionContext, data: any) 
     vscode.window.showInformationMessage("Modul erfolgreich erstellt!");
 }
 
+/**
+ * Bildet den Bundle-Namen aus dem eingestellten Präfix und dem Ordnernamen,
+ * z. B. "de.wilkware.ips.modul" + "VisuToolkit" => "de.wilkware.ips.modul.visutoolkit"
+ *
+ * @param workspaceName: string Name des Projektordners
+ *
+ * @return string Bundle-Name (nur Kleinbuchstaben, Ziffern und Punkte)
+ */
+function buildBundleName(workspaceName: string): string {
+    const prefix = (vscode.workspace.getConfiguration("symcon").get<string>("general.bundlePrefix") ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/^\.+|\.+$/g, "");
+    const name = workspaceName.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return prefix ? `${prefix}.${name}` : name;
+}
+
+/**
+ * Legt die Workspace-Datei <Ordnername>.code-workspace im Projekt an.
+ * Ist bereits eine *.code-workspace Datei vorhanden, wird diese verwendet.
+ * Fehlt die Vorlage im Benutzer-Vorlagen-Ordner, wird die mitgelieferte genommen.
+ *
+ * @param context: vscode.ExtensionContext
+ * @param templateRoot: string Vorlagen-Ordner
+ * @param targetFolder: string Projekt-Ordner
+ * @param data: any Template-Daten
+ *
+ * @return string|undefined Pfad zur Workspace-Datei
+ */
+function createWorkspaceFile(context: vscode.ExtensionContext, templateRoot: string, targetFolder: string, data: any): string | undefined {
+    const existing = fs.readdirSync(targetFolder).find(f => f.toLowerCase().endsWith(".code-workspace"));
+    if (existing) {
+        return path.join(targetFolder, existing);
+    }
+
+    const template = templateDefinition[0].files[0];
+    let src = path.join(templateRoot, template);
+    if (!fs.existsSync(src)) {
+        src = context.asAbsolutePath(path.join("resources/templates", template));
+    }
+    if (!fs.existsSync(src)) {
+        return undefined;
+    }
+
+    const dst = path.join(targetFolder, `${data.workspaceName}.code-workspace`);
+    copyRecursive(src, dst, data);
+    return dst;
+}
+
 function copyTemplates(ts: TemplateSpec, from: string, to: string, data: any, replace?: string) {
     for (const file of ts.files) {
         // Quelldatei
@@ -219,7 +285,7 @@ function copyTemplates(ts: TemplateSpec, from: string, to: string, data: any, re
 
 function copyRecursive(src: string, dst: string, data: any) {
     if (fs.lstatSync(src).isDirectory()) {
-        if (!fs.existsSync(dst)) fs.mkdirSync(dst, { recursive: true });
+        if (!fs.existsSync(dst)) {fs.mkdirSync(dst, { recursive: true });}
         for (const child of fs.readdirSync(src)) {
             copyRecursive(path.join(src, child), path.join(dst, child), data);
         }
@@ -252,7 +318,10 @@ function getVersionMapping(symconVersion: string): number | undefined {
         "7.1": 70400,
         "7.2": 70400,
         "8.0": 80000, // PHP 8.0
-        "8.1": 80200  // PHP 8.1
+        "8.1": 80300, // PHP 8.3
+        "9.0": 80500, // PHP 8.5
+        "9.1": 80500,
+        "10.0": 80500
     };
 
     return mapping[symconVersion];
@@ -268,23 +337,6 @@ function getModulTypeId(moduleType: string): number {
         "Discovery": 5
     };
     return mapping[moduleType] ?? 3;
-}
-
-/**
- * Prüft, ob im Verzeichnis eine Datei mit der gewünschten Endung liegt
- *
- * @param dir: string Verzeichnis
- * @param extension: string Extension
- * 
- * @return boolean TRUE wenn gefunden, andernfalls FASLE
- */
-function hasFileWithExtension(dir: string, extension: string): boolean {
-    if (!fs.existsSync(dir) || !fs.lstatSync(dir).isDirectory()) {
-        return false;
-    }
-
-    const files = fs.readdirSync(dir);
-    return files.some(file => path.extname(file).toLowerCase() === extension.toLowerCase());
 }
 
 /**
@@ -373,27 +425,27 @@ function buildModulDataFlow(data: any) {
     data.dataflowIsWSClient     = data.moduleDataflow === "WebSocket Client";       // {D68FD31F-0E90-7019-F16C-1949BD3079EF}
 
     if(data.dataflowIsClientSocket)
-        data.moduleDataflowID = "{3CFF0FD9-E306-41DB-9B5A-9D06D38576C3}";
+        {data.moduleDataflowID = "{3CFF0FD9-E306-41DB-9B5A-9D06D38576C3}";}
     else if(data.dataflowIsHID)
-        data.moduleDataflowID = "{E6D7692A-7F4C-441D-827B-64062CFE1C02}";
+        {data.moduleDataflowID = "{E6D7692A-7F4C-441D-827B-64062CFE1C02}";}
     else if(data.dataflowIsHTTPClient)
-        data.moduleDataflowID = "{4CB91589-CE01-4700-906F-26320EFCF6C4}";
+        {data.moduleDataflowID = "{4CB91589-CE01-4700-906F-26320EFCF6C4}";}
     else if(data.dataflowIsCCUSocket)
-        data.moduleDataflowID = "{A151ECE9-D733-4FB9-AA15-7F7DD10C58AF}";
+        {data.moduleDataflowID = "{A151ECE9-D733-4FB9-AA15-7F7DD10C58AF}";}
     else if(data.dataflowIsMulticast)
-        data.moduleDataflowID = "{BAB408E0-0A0F-48C3-B14E-9FB2FA81F66A}";
+        {data.moduleDataflowID = "{BAB408E0-0A0F-48C3-B14E-9FB2FA81F66A}";}
     else if(data.dataflowIsSerialPort)
-        data.moduleDataflowID = "{6DC3D946-0D31-450F-A8C6-C42DB8D7D4F1}";
+        {data.moduleDataflowID = "{6DC3D946-0D31-450F-A8C6-C42DB8D7D4F1}";}
     else if(data.dataflowIsServerSocket)
-        data.moduleDataflowID = "{8062CF2B-600E-41D6-AD4B-1BA66C32D6ED}";
+        {data.moduleDataflowID = "{8062CF2B-600E-41D6-AD4B-1BA66C32D6ED}";}
     else if(data.dataflowIsSSEClient)
-        data.moduleDataflowID = "{2FADB4B7-FDAB-3C64-3E2C-068A4809849A}";
+        {data.moduleDataflowID = "{2FADB4B7-FDAB-3C64-3E2C-068A4809849A}";}
     else if(data.dataflowIsUDPSocket)
-        data.moduleDataflowID = "{82347F20-F541-41E1-AC5B-A636FD3AE2D8}";
+        {data.moduleDataflowID = "{82347F20-F541-41E1-AC5B-A636FD3AE2D8}";}
     else if(data.dataflowIsVirtualIO)
-        data.moduleDataflowID = "{6179ED6A-FC31-413C-BB8E-1204150CF376}";
+        {data.moduleDataflowID = "{6179ED6A-FC31-413C-BB8E-1204150CF376}";}
     else if(data.dataflowIsWSClient)
-        data.moduleDataflowID = "{D68FD31F-0E90-7019-F16C-1949BD3079EF}";
+        {data.moduleDataflowID = "{D68FD31F-0E90-7019-F16C-1949BD3079EF}";}
     
     // Initialize data flow arrays if not present
     data.moduleParents = data.moduleParents || [];
@@ -465,7 +517,7 @@ function buildModulDataFlow(data: any) {
             data.moduleParents.push("{79827379-F36E-4ADA-8A95-5F8D1DC92FA9}");
             data.moduleImplements.push("{018EF6B5-AB94-40C6-AA53-46943E824ACF}");
             break;
-        default:
+        default: {
             data.dataflowIsCustom = true;
             // Eltern-Modul im Repo suchen
             const modules = getCachedModules().filter(m => m.type === 1 || m.type === 2);
@@ -479,5 +531,6 @@ function buildModulDataFlow(data: any) {
                 }
             }
             break;
+        }
     }
 }

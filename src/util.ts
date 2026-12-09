@@ -45,7 +45,7 @@ export function registerUpdateBuild(context: vscode.ExtensionContext): void {
                     value: "0",
                     validateInput: (val) => isNaN(Number(val)) ? vscode.l10n.t('Please enter a number!') : null
                 });
-                if (daysInput === undefined) return; // Abbruch
+                if (daysInput === undefined) {return;} // Abbruch
                 const days = parseInt(daysInput.trim()) || 0;
 
                 // 2. Datum berechnen
@@ -81,7 +81,7 @@ export function registerUpdateBuild(context: vscode.ExtensionContext): void {
                 let json: any;
                 try {
                     json = JSON.parse(raw);
-                } catch (err) {
+                } catch {
                     vscode.window.showErrorMessage(vscode.l10n.t('library.json is not a valid JSON file.'));
                     return;
                 }

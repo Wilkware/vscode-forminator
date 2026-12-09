@@ -8,7 +8,7 @@ class {{moduleClass}} extends {{codingClass}}
 
 {{#if moduleIsStrict}}
     /**
-     * In contrast to Construct, this function is called only once when creating the instance and starting IP-Symcon.
+     * In contrast to Construct, this function is called only once when creating the instance and starting Symcon.
      * Therefore, status variables and module properties which the module requires permanently should be created here.
      *
      * @return void
@@ -20,13 +20,13 @@ class {{moduleClass}} extends {{codingClass}}
 {{#if moduleHasDataflow}}
 {{#if moduleIsSplitter}}
 
-        if ((float) IPS_GetKernelVersion() < 8.2) {
+        if ((float) IPS_GetKernelVersion() < 9.0) {
             $this->ConnectParent('{{moduleDataflowID}}');
         }
 {{/if}}
 {{#if moduleIsDevice}}
 
-        if ((float) IPS_GetKernelVersion() < 8.2) {
+        if ((float) IPS_GetKernelVersion() < 9.0) {
             $this->RequireParent('{{moduleDataflowID}}');
         }
 {{/if}}
@@ -40,7 +40,7 @@ class {{moduleClass}} extends {{codingClass}}
 
     /**
      * This function is called when deleting the instance during operation and when updating via "Module Control".
-     * The function is not called when exiting IP-Symcon.
+     * The function is not called when exiting Symcon.
      *
      * @return void
      */
@@ -99,7 +99,7 @@ class {{moduleClass}} extends {{codingClass}}
 {{#if moduleIsIO}}
 
     /**
-     * This function is called by IP-Symcon and processes sent data and forwards it to the parent instance.
+     * This function is called by Symcon and processes sent data and forwards it to the parent instance.
      * Data can be sent using the SendDataToParent function.
      * Further information on data forwarding can be found under Dataflow.
      *
@@ -130,7 +130,7 @@ class {{moduleClass}} extends {{codingClass}}
 {{#if moduleHasDataflow}}
 
     /**
-     * This function is called by IP-Symcon and processes sent data and forwards it to the parent instance.
+     * This function is called by Symcon and processes sent data and forwards it to the parent instance.
      * Data can be sent using the SendDataToParent function.
      * Further information on data forwarding can be found under Dataflow.
      *
@@ -185,7 +185,7 @@ class {{moduleClass}} extends {{codingClass}}
     }
 
     /**
-     * This function is called by IP-Symcon and processes sent data and, if necessary, forwards it to
+     * This function is called by Symcon and processes sent data and, if necessary, forwards it to
      * all child instances. Data can be sent using the SendDataToChildren function.
      *
      * @param string $json Data package in JSON format
@@ -307,7 +307,7 @@ class {{moduleClass}} extends {{codingClass}}
     }
 
     /**
-     * This function is called by IP-Symcon and processes sent data and, if necessary, forwards it to
+     * This function is called by Symcon and processes sent data and, if necessary, forwards it to
      * all child instances. Data can be sent using the SendDataToChildren function.
      *
      * @param string $json Data package in JSON format
@@ -574,7 +574,7 @@ class {{moduleClass}} extends {{codingClass}}
 {{/if}}
 {{else}}
     /**
-     * In contrast to Construct, this function is called only once when creating the instance and starting IP-Symcon.
+     * In contrast to Construct, this function is called only once when creating the instance and starting Symcon.
      * Therefore, status variables and module properties which the module requires permanently should be created here.
      */
     public function Create()
@@ -584,13 +584,13 @@ class {{moduleClass}} extends {{codingClass}}
 {{#if moduleHasDataflow}}
 {{#if moduleIsSplitter}}
 
-        if ((float) IPS_GetKernelVersion() < 8.2) {
+        if ((float) IPS_GetKernelVersion() < 9.0) {
             $this->ConnectParent('{{moduleDataflowID}}');
         }
 {{/if}}
 {{#if moduleIsDevice}}
 
-        if ((float) IPS_GetKernelVersion() < 8.2) {
+        if ((float) IPS_GetKernelVersion() < 9.0) {
             $this->RequireParent('{{moduleDataflowID}}');
         }
 {{/if}}
@@ -604,7 +604,7 @@ class {{moduleClass}} extends {{codingClass}}
 
     /**
      * This function is called when deleting the instance during operation and when updating via "Module Control".
-     * The function is not called when exiting IP-Symcon.
+     * The function is not called when exiting Symcon.
      */
     public function Destroy()
     {
@@ -655,7 +655,7 @@ class {{moduleClass}} extends {{codingClass}}
 {{#if moduleIsIO}}
 
     /**
-     * This function is called by IP-Symcon and processes sent data and forwards it to the parent instance.
+     * This function is called by Symcon and processes sent data and forwards it to the parent instance.
      * Data can be sent using the SendDataToParent function.
      * Further information on data forwarding can be found under Dataflow.
      *
@@ -682,7 +682,7 @@ class {{moduleClass}} extends {{codingClass}}
 {{#if moduleHasDataflow}}
 
     /**
-     * This function is called by IP-Symcon and processes sent data and forwards it to the parent instance.
+     * This function is called by Symcon and processes sent data and forwards it to the parent instance.
      * Data can be sent using the SendDataToParent function.
      * Further information on data forwarding can be found under Dataflow.
      *
@@ -735,7 +735,7 @@ class {{moduleClass}} extends {{codingClass}}
     }
 
     /**
-     * This function is called by IP-Symcon and processes sent data and, if necessary, forwards it to
+     * This function is called by Symcon and processes sent data and, if necessary, forwards it to
      * all child instances. Data can be sent using the SendDataToChildren function.
      *
      * @param string $json Data package in JSON format
@@ -853,7 +853,7 @@ class {{moduleClass}} extends {{codingClass}}
     }
 
     /**
-     * This function is called by IP-Symcon and processes sent data and, if necessary, forwards it to
+     * This function is called by Symcon and processes sent data and, if necessary, forwards it to
      * all child instances. Data can be sent using the SendDataToChildren function.
      *
      * @param string $json Data package in JSON format

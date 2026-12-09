@@ -57,7 +57,7 @@ export function registerFormSidebar(context: vscode.ExtensionContext) {
                 // Receive notifications from Webview (View 2)
                 webviewView.webview.onDidReceiveMessage(async (message) => {
                     switch (message.command) {
-                        case 'insertItem':
+                        case 'insertItem': {
                             const editor = vscode.window.activeTextEditor;
                             if (!editor) {
                                 vscode.window.showInformationMessage(vscode.l10n.t('No active editor.'));
@@ -72,6 +72,7 @@ export function registerFormSidebar(context: vscode.ExtensionContext) {
                             const rendered = renderFormData(message.data);
                             insertElement(editor, rendered);
                             break;
+                        }
                         default:
                             console.warn(`Properties panel received unknown command: ${message.command}`);
                             break;
@@ -98,7 +99,7 @@ function insertElement(editor: vscode.TextEditor, newElement: object) {
     function findArrayAtPosition(text: string, offset: number): { start: number; end: number } | null {
         const stack: number[] = [];
         for (let i = 0; i < text.length; i++) {
-            if (text[i] === '[') stack.push(i);
+            if (text[i] === '[') {stack.push(i);}
             if (text[i] === ']') {
                 const start = stack.pop();
                 if (start !== undefined && start <= offset && offset <= i) {
@@ -120,7 +121,7 @@ function insertElement(editor: vscode.TextEditor, newElement: object) {
     let arrayData: any[];
     try {
         arrayData = JSON.parse(arrayText);
-    } catch (err) {
+    } catch {
         vscode.window.showErrorMessage(vscode.l10n.t('Error parsing the array.'));
         return;
     }

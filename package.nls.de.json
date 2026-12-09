@@ -49,7 +49,9 @@
     "config.generalVersionTitle": "Version",
     "config.generalVersionDesc": "Initiale Version eines Moduls.",
     "config.generalBuildTitle": "Build Schema",
-    "config.generalBuildDesc": "Pattern für die Buildnummer. Platzhalter: %Y=Jahr, %m=Monat, %d=Tag, %H=Stunde, %M=Minute, %S=Sekunde, %t=Unix-Timestamp, %V=Major-Version, %v=Minor-Version."
+    "config.generalBuildDesc": "Pattern für die Buildnummer. Platzhalter: %Y=Jahr, %m=Monat, %d=Tag, %H=Stunde, %M=Minute, %S=Sekunde, %t=Unix-Timestamp, %V=Major-Version, %v=Minor-Version.",
+    "config.generalBundlePrefixTitle": "Bundle-Präfix",
+    "config.generalBundlePrefixDesc": "Präfix für den Bundle-Namen, z. B. de.wilkware.ips.modul. Angehängt wird der Name des Projektordners in Kleinbuchstaben (z. B. de.wilkware.ips.modul.visutoolkit). In den Vorlagen als {{bundleName}} verfügbar."
 
 
 }

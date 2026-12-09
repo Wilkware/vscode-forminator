@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import Handlebars from "handlebars";
 import { getTemplateEngine } from "./template/engine.instance";
 
 /**
