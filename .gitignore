@@ -43,3 +43,6 @@ typings/
 
 # next.js build output
 .next
+
+# Wizard pages copied from node_modules by esbuild.js
+pages/

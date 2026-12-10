@@ -2,7 +2,7 @@
     "name": "forminator",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "3.3.3",
+    "version": "3.4.0",
     "publisher": "wilkware-vscode",
     "author": {
         "name": "Heiko Wilknitz",
@@ -379,9 +379,10 @@
         ]
     },
     "scripts": {
-        "vscode:prepublish": "tsc -p ./",
-        "compile": "tsc -p ./",
-        "watch": "tsc -watch -p ./",
+        "vscode:prepublish": "npm run check-types && node esbuild.js --production",
+        "compile": "npm run check-types && node esbuild.js",
+        "watch": "node esbuild.js --watch",
+        "check-types": "tsc --noEmit -p ./",
         "lint": "eslint src",
         "build:elements-css": "node scripts/build-elements-lite-css.js",
         "build:codicons-css": "node scripts/build-codicons-css.js",
@@ -393,6 +394,7 @@
         "@types/vscode": "^1.103.0",
         "@vscode/l10n-dev": "^0.0.35",
         "@vscode/test-electron": "^2.2.3",
+        "esbuild": "^0.28.2",
         "eslint": "^9.39.5",
         "typescript": "^5.9.2",
         "typescript-eslint": "^8.75.0"

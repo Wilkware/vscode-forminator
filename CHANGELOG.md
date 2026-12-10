@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.4.0] - Feature (2026-12-09)
+
+- **NEW**: Extension is bundled with esbuild into a single file (package size 349 KB instead of 2.4 MB, faster startup)
+- **NEW**: `node_modules` is no longer shipped; wizard pages are copied during the build
+- **NEW**: Release checklist and bundling notes in DEVELOPMENT.md
+- **NEW**: Default Symcon compatibility in the project wizard is now 9.1
+- **FIX**: Wizards generated GUIDs, build number and date only once per VS Code session (several modules got the same GUID)
+- **FIX**: Changed settings (author, homepage, workspace, …) are applied in the wizards without restarting VS Code
+
 ## [3.3.3] - Patch (2026-12-09)
 
 - **NEW**: README section "Settings" with all options, custom templates and placeholders

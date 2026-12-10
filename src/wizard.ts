@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { WebviewWizard, WizardDefinition, IWizardPage, PerformFinishResponse, StandardWizardPageRenderer, BUTTONS } from '@redhat-developer/vscode-wizard';
-import { ProjectPage } from './wizard/project';
-import { LibraryPage } from './wizard/library';
+import { createProjectPage } from './wizard/project';
+import { createLibraryPage } from './wizard/library';
 import { CodingPage, updateCodingClassOptions } from './wizard/coding';
-import { ModulePage, loadModulesFromWorkspace } from './wizard/module';
+import { createModulePage, loadModulesFromWorkspace } from './wizard/module';
 import { createLibrary, createModule} from './wizard/templates';
 
 /**
@@ -35,7 +35,7 @@ function startLibraryWizard(context: vscode.ExtensionContext): WebviewWizard {
         title: "Neue Modul-Bibliothek",
         description: "Erstellt ein neues Projekt für eine Symcon Modul-Bibliothek.",
         hideWizardHeader: false,
-        pages: [ProjectPage, LibraryPage],
+        pages: [createProjectPage(), createLibraryPage()],
         renderer: new StandardWizardPageRenderer(),
         workflowManager: {
             getNextPage(page: IWizardPage, data: any): IWizardPage | null {
@@ -128,7 +128,7 @@ function startModuleWizard(context: vscode.ExtensionContext): WebviewWizard {
         title: "Neues Modul hinzufügen",
         description: "Erstellt ein neues Modul in einem bestehenden Bibliotheks-Projekt.",
         hideWizardHeader: false,
-        pages: [ModulePage, CodingPage],
+        pages: [createModulePage(), CodingPage],
         renderer: new StandardWizardPageRenderer(),
         workflowManager: {
             getNextPage(page: IWizardPage, data: any): IWizardPage | null {
